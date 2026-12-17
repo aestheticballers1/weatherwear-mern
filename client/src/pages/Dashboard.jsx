@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import api from "../services/api";
+import OutfitRecommendation from "../components/recommendations/OutfitRecommendation";
 
 import {
   Search,
@@ -46,15 +47,19 @@ const getWindDescription = (windSpeed) => {
 };
 
 // Reusable weather statistics component.
+
 function WeatherStat({ icon: Icon, label, value, unit, description }) {
   return (
-    <div className="border border-[#E2E8F0] bg-white p-5 md:p-6">
+    <div className="group border border-[#E2E8F0]/80 bg-white/85 p-5 shadow-sm backdrop-blur-sm transition-all duration-200 hover:-translate-y-1 hover:border-blue-200 hover:shadow-md md:p-6">
+
       <div className="flex items-center gap-3">
-        <Icon
-          size={19}
-          strokeWidth={1.8}
-          className="shrink-0 text-[#2563EB]"
-        />
+        <div className="flex h-10 w-10 items-center justify-center bg-blue-50 transition-colors group-hover:bg-blue-100">
+          <Icon
+            size={19}
+            strokeWidth={1.8}
+            className="text-[#2563EB]"
+          />
+        </div>
 
         <p className="text-sm font-medium text-[#64748B]">
           {label}
@@ -80,78 +85,8 @@ function WeatherStat({ icon: Icon, label, value, unit, description }) {
   );
 }
 
-function ForecastDay({ day }) {
-  const iconUrl = day.icon
-    ? `https://openweathermap.org/img/wn/${day.icon}@2x.png`
-    : null;
 
-  const date = day.date
-    ? new Date(`${String(day.date).slice(0, 10)}T12:00:00`)
-    : null;
 
-  const formattedDate =
-    date && !Number.isNaN(date.getTime())
-      ? new Intl.DateTimeFormat("en", {
-          weekday: "short",
-          day: "numeric",
-          month: "short",
-        }).format(date)
-      : "Date unavailable";
-
-  const hasRainChance = isAvailable(day.rainChance);
-
-  return (
-    <article className="border border-[#E2E8F0] bg-white p-4">
-      <p className="text-xs font-semibold text-[#64748B]">
-        {formattedDate}
-      </p>
-
-      {iconUrl ? (
-        <img
-          src={iconUrl}
-          alt={day.description || "Forecast weather"}
-          className="my-3 h-14 w-14 object-contain"
-          loading="lazy"
-        />
-      ) : (
-        <div className="my-3 flex h-14 w-14 items-center justify-center">
-          <CloudRain
-            size={25}
-            className="text-[#64748B]"
-          />
-        </div>
-      )}
-
-      <p className="min-h-8 text-xs capitalize text-[#64748B]">
-        {day.description || "Conditions unavailable"}
-      </p>
-
-      <div className="mt-4 flex items-center gap-3">
-        <span className="text-xl font-semibold text-[#172033]">
-          {isAvailable(day.maxTemperature)
-            ? `${Math.round(Number(day.maxTemperature))}Â°`
-            : "â€”"}
-        </span>
-
-        <span className="text-sm text-[#64748B]">
-          {isAvailable(day.minTemperature)
-            ? `${Math.round(Number(day.minTemperature))}Â°`
-            : "â€”"}
-        </span>
-      </div>
-
-      <div className="mt-4 border-t border-[#E2E8F0] pt-3">
-        <div className="flex items-center gap-1.5 text-xs text-[#64748B]">
-          <Droplets size={14} className="text-[#2563EB]" />
-
-          {hasRainChance
-            ? `${Math.round(Number(day.rainChance))}% rain`
-            : "Rain data unavailable"}
-        </div>
-      </div>
-    </article>
-  );
-}
 
 
 export default function Dashboard() {
@@ -160,11 +95,11 @@ export default function Dashboard() {
   const [city, setCity] = useState("");
   const [weather, setWeather] = useState(null);
   const [recommendation, setRecommendation] = useState(null);
-  const [forecast, setForecast] = useState([]);
-const [forecastError, setForecastError] = useState("");
-
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+
+
 const handleSearch = async (e) => {
   e.preventDefault();
 
@@ -177,60 +112,53 @@ const handleSearch = async (e) => {
 
   setLoading(true);
   setError("");
-  setForecastError("");
 
   try {
-    // Fetch current weather and forecast concurrently.
-    const [recommendationResponse, forecastResponse] =
-      await Promise.allSettled([
-        api.get("/recommendations", {
-          params: { city: searchCity },
-        }),
+    const response = await api.get("/recommendations", {
+      params: { city: searchCity },
+    });
 
-        api.get("/weather/forecast", {
-          params: { city: searchCity },
-        }),
-      ]);
+    const result = response.data.data;
+    const weatherData = result.weather;
 
-    // Current weather and recommendations are essential.
-    if (recommendationResponse.status === "rejected") {
-      throw recommendationResponse.reason;
-    }
-
-    const result = recommendationResponse.value.data.data;
-
-    setWeather(result.weather);
+    setWeather(weatherData);
     setRecommendation(result.recommendation);
-    setCity(result.weather.city);
+    setCity(weatherData.city);
 
-    // Forecast is optional and should fail independently.
-    if (forecastResponse.status === "fulfilled") {
-      const forecastData = forecastResponse.value.data.data;
-
-      setForecast(forecastData.forecasts || []);
-    } else {
-      setForecast([]);
-
-      setForecastError(
-        "Five-day forecast is temporarily unavailable."
+    // Save the weather search to MongoDB
+    try {
+      await api.post("/weather/history", {
+        city: weatherData.city,
+        country: weatherData.country,
+        temperature: weatherData.temperature,
+        feelsLike: weatherData.feelsLike,
+        humidity: weatherData.humidity,
+        windSpeed: weatherData.windSpeed,
+        rainChance: weatherData.rainChance,
+        weatherCondition: weatherData.weatherCondition,
+        recommendation: result.recommendation.recommendations.map(
+          (item) => item.item
+        ),
+      });
+    } catch (historyError) {
+      console.error(
+        "Unable to save weather history:",
+        historyError.response?.data || historyError.message
       );
     }
 
   } catch (err) {
     setWeather(null);
     setRecommendation(null);
-    setForecast([]);
 
     setError(
       err.response?.data?.message ||
       "Unable to retrieve weather information. Please try again."
     );
-
   } finally {
     setLoading(false);
   }
 };
-
 
   const weatherIcon = weather?.icon
     ? `https://openweathermap.org/img/wn/${weather.icon}@2x.png`
@@ -242,25 +170,29 @@ const handleSearch = async (e) => {
   const rainChanceAvailable = isAvailable(weather?.rainChance);
 
   return (
-    <main className="min-h-screen bg-[#F8FAFC] p-4 sm:p-5 md:p-8">
+    <main className="relative min-h-screen p-4 sm:p-5 md:p-8">
+
+    <div className="relative z-10">
 
       {/* Dashboard Header */}
-      <section className="mb-8">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#64748B]">
-          WEATHER INTELLIGENCE / PERSONAL STYLE
-        </p>
+<section className="mb-8 flex items-center justify-between">
+  <div>
+    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#64748B]">
+      WEATHER INTELLIGENCE / PERSONAL STYLE
+    </p>
 
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[#172033] md:text-4xl">
-          Good day, {user?.name?.split(" ")[0] || "there"}.
-        </h1>
+    <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[#172033] md:text-4xl">
+      Good day, {user?.name?.split(" ")[0] || "there"}.
+    </h1>
 
-        <p className="mt-2 text-sm text-[#64748B]">
-          Understand today's weather and dress accordingly.
-        </p>
-      </section>
+    <p className="mt-2 text-sm text-[#64748B]">
+      Understand today's weather and dress accordingly.
+    </p>
+  </div>
+</section>
 
       {/* City Search */}
-      <section className="mb-8 border border-[#E2E8F0] bg-white p-4 md:p-5">
+      <section className="mb-8 border border-[#E2E8F0]/80 bg-white/90 p-4 shadow-sm backdrop-blur-sm md:p-5">
         <form
           onSubmit={handleSearch}
           className="flex flex-col gap-3 sm:flex-row"
@@ -350,7 +282,7 @@ const handleSearch = async (e) => {
         <section className="space-y-6">
 
           {/* Current Weather */}
-          <div className="border border-[#E2E8F0] bg-white">
+          <div className="border border-[#E2E8F0]/80 bg-white/90 shadow-sm backdrop-blur-sm">
 
             <div className="flex flex-col justify-between gap-3 border-b border-[#E2E8F0] px-5 py-4 sm:flex-row sm:items-center">
               <div>
@@ -383,8 +315,8 @@ const handleSearch = async (e) => {
                 <div>
                   <p className="text-5xl font-semibold tracking-tight text-[#172033]">
                     {isAvailable(weather.temperature)
-                      ? `${Math.round(Number(weather.temperature))}Â°`
-                      : "â€”"}
+                      ? `${Math.round(Number(weather.temperature))}°`
+                      : "-"}
 
                     <span className="text-2xl">C</span>
                   </p>
@@ -398,8 +330,8 @@ const handleSearch = async (e) => {
 
                     Feels like{" "}
                     {isAvailable(weather.feelsLike)
-                      ? `${Math.round(Number(weather.feelsLike))}Â°C`
-                      : "â€”"}
+                      ? `${Math.round(Number(weather.feelsLike))}°C`
+                      : "-"}
                   </p>
                 </div>
               </div>
@@ -418,8 +350,8 @@ const handleSearch = async (e) => {
 
                     <p className="mt-1 text-2xl font-semibold text-[#172033]">
                       {isAvailable(weather.minTemperature)
-                        ? `${Math.round(Number(weather.minTemperature))}Â°C`
-                        : "â€”"}
+                        ? `${Math.round(Number(weather.minTemperature))}°C`
+                        : "-"}
                     </p>
                   </div>
 
@@ -430,8 +362,8 @@ const handleSearch = async (e) => {
 
                     <p className="mt-1 text-2xl font-semibold text-[#172033]">
                       {isAvailable(weather.maxTemperature)
-                        ? `${Math.round(Number(weather.maxTemperature))}Â°C`
-                        : "â€”"}
+                        ? `${Math.round(Number(weather.maxTemperature))}°C`
+                        : "-"}
                     </p>
                   </div>
                 </div>
@@ -459,7 +391,7 @@ const handleSearch = async (e) => {
                 value={
                   humidityAvailable
                     ? Math.round(Number(weather.humidity))
-                    : "â€”"
+                    : "-"
                 }
                 unit={humidityAvailable ? "%" : ""}
                 description={getHumidityDescription(weather.humidity)}
@@ -471,7 +403,7 @@ const handleSearch = async (e) => {
                 value={
                   windAvailable
                     ? Number(weather.windSpeed).toFixed(1)
-                    : "â€”"
+                    : "-"
                 }
                 unit={windAvailable ? "m/s" : ""}
                 description={getWindDescription(weather.windSpeed)}
@@ -483,7 +415,7 @@ const handleSearch = async (e) => {
                 value={
                   rainfallAvailable
                     ? Number(weather.rainfall).toFixed(1)
-                    : "â€”"
+                    : "-"
                 }
                 unit={rainfallAvailable ? "mm" : ""}
                 description={
@@ -499,7 +431,7 @@ const handleSearch = async (e) => {
                 value={
                   rainChanceAvailable
                     ? Math.round(Number(weather.rainChance))
-                    : "â€”"
+                    : "-"
                 }
                 unit={rainChanceAvailable ? "%" : ""}
                 description={
@@ -511,49 +443,16 @@ const handleSearch = async (e) => {
 
             </div>
           </section>
-                    {/* Five-Day Forecast */}
-          <section>
-            <div className="mb-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
-                UPCOMING WEATHER
-              </p>
+                    
 
-              <h2 className="mt-1 text-xl font-semibold text-[#172033]">
-                Five-day forecast
-              </h2>
-
-              <p className="mt-1 text-sm text-[#64748B]">
-                A daily overview of upcoming weather conditions.
-              </p>
-            </div>
-
-            {forecastError ? (
-              <div className="border border-[#E2E8F0] bg-white p-5">
-                <p className="text-sm text-[#64748B]">
-                  {forecastError}
-                </p>
-              </div>
-            ) : forecast.length > 0 ? (
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
-                {forecast.slice(0, 5).map((day, index) => (
-                  <ForecastDay
-                    key={day.date || index}
-                    day={day}
-                  />
-                ))}
-              </div>
-            ) : (
-              <div className="border border-[#E2E8F0] bg-white p-5">
-                <p className="text-sm text-[#64748B]">
-                  No forecast information is currently available.
-                </p>
-              </div>
-            )}
-          </section>
-
+                   <OutfitRecommendation
+            recommendation={recommendation}
+            weather={weather}
+          />
 
         </section>
       )}
-    </main>
+    </div>
+  </main>
   );
 }

@@ -4,6 +4,7 @@ import { Outlet } from "react-router-dom";
 
 import Sidebar from "./Sidebar";
 import Navbar from "./Navbar";
+import WeatherBackground from "../components/common/WeatherBackground.jsx";
 
 export default function DashboardLayout() {
   const [collapsed, setCollapsed] = useState(true);
@@ -12,7 +13,10 @@ export default function DashboardLayout() {
   const sidebarWidth = collapsed ? 52 : 184;
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC]">
+    <div className="relative isolate min-h-screen overflow-hidden bg-[#F8FAFC]">
+
+      {/* Three.js Background */}
+      <WeatherBackground />
 
       {/* Sidebar */}
       <Sidebar
@@ -34,7 +38,7 @@ export default function DashboardLayout() {
           marginLeft: `${sidebarWidth}px`,
           paddingTop: "60px",
         }}
-        className="min-h-screen transition-[margin] duration-200 max-md:!ml-0"
+        className="relative z-10 min-h-screen transition-[margin] duration-200 max-md:!ml-0"
       >
         <div className="p-5 md:p-8">
           <Outlet />
