@@ -2,26 +2,18 @@
 import { NavLink } from "react-router-dom";
 import {
   LayoutDashboard,
-  CloudSun,
-  Shirt,
-  History,
   Bookmark,
-  UserRound,
   PanelLeftClose,
   PanelLeftOpen,
   LogOut,
   X,
 } from "lucide-react";
 
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 
 const navigationItems = [
   { name: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
-  { name: "Forecast", path: "/forecast", icon: CloudSun },
-  { name: "Recommendations", path: "/recommendations", icon: Shirt },
-  { name: "Weather History", path: "/history", icon: History },
   { name: "Saved Outfits", path: "/saved-outfits", icon: Bookmark },
-  { name: "Profile", path: "/profile", icon: UserRound },
 ];
 
 export default function Sidebar({

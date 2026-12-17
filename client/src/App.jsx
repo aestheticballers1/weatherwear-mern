@@ -6,12 +6,14 @@ import {
   Routes,
 } from "react-router-dom";
 
-import { AuthProvider, useAuth } from "./context/AuthContext";
+import { AuthProvider } from "./context/AuthContext";
+import { useAuth } from "./context/useAuth";
 import ProtectedRoute from "./components/common/ProtectedRoute";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import DashboardLayout from "./layout/DashboardLayout";
 import Dashboard from "./pages/Dashboard";
+import SavedOutfits from "./pages/SavedOutfits";
 
 const PlaceholderPage = ({ title }) => (
   <main className="min-h-screen bg-slate-50 p-10">
@@ -74,19 +76,14 @@ const AppRoutes = () => {
 />
 
     <Route
-      path="/forecast"
-      element={<PlaceholderPage title="Five-Day Forecast" />}
-    />
-
-    <Route
       path="/history"
       element={<PlaceholderPage title="Weather History" />}
     />
 
     <Route
-      path="/saved-outfits"
-      element={<PlaceholderPage title="Saved Outfits" />}
-    />
+  path="/saved-outfits"
+  element={<SavedOutfits />}
+/>
 
     <Route
       path="/profile"
