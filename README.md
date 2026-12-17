@@ -260,7 +260,6 @@ Frontend
 Variable	Purpose
 VITE_API_URL	Backend API base URL
 
-Never commit actual credentials, API keys or secrets to GitHub.
 
 Security and Validation
 
@@ -278,25 +277,6 @@ The frontend stores the authentication token in session storage.
 
 Screenshots
 
-Screenshots will be added to this section before final submission.
-
-1. Authentication
-
-<!-- Add login and registration screenshots here -->
-
-2. Dashboard and Weather Information
-
-<!-- Add dashboard screenshot here -->
-
-3. Outfit Recommendations
-
-<!-- Add outfit recommendation screenshot here -->
-
-4. Saved Outfits
-
-<!-- Add saved outfits screenshot here -->
-
-Development Assistance – Code0
 
 Code0, a VS Code development assistant, was used during selected development activities.
 
@@ -353,6 +333,7 @@ Improve weather history visualization.
 Introduce additional personalization options.
 Add automated backend and frontend tests.
 Improve deployment and production monitoring.
+
 Developer
 
 Thapan Roy P
