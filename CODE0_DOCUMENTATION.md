@@ -1,4 +1,4 @@
-Code0 Development Documentation – WeatherWear
+**Code0 Development Documentation – WeatherWear**
 
 Project: WeatherWear – Weather-Based Outfit Recommendation Application
 
@@ -220,7 +220,6 @@ Verify appropriate error feedback when the API request fails.
 Verify saved outfit data persists after refreshing the application.
 Verify that one authenticated user cannot access another user's saved outfits.
 
-Record the actual results after running these tests.
 
 7. Conclusion
 
