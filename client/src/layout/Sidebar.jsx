@@ -2,8 +2,6 @@
 import { NavLink } from "react-router-dom";
 import {
   LayoutDashboard,
-  CloudSun,
-  Shirt,
   History,
   Bookmark,
   UserRound,
@@ -17,8 +15,6 @@ import { useAuth } from "../context/AuthContext";
 
 const navigationItems = [
   { name: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
-  { name: "Forecast", path: "/forecast", icon: CloudSun },
-  { name: "Recommendations", path: "/recommendations", icon: Shirt },
   { name: "Weather History", path: "/history", icon: History },
   { name: "Saved Outfits", path: "/saved-outfits", icon: Bookmark },
   { name: "Profile", path: "/profile", icon: UserRound },

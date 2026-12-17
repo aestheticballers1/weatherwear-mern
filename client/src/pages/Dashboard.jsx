@@ -2,6 +2,8 @@
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import api from "../services/api";
+import ForecastPreview from "../components/weather/ForecastPreview";
+import OutfitRecommendation from "../components/recommendations/OutfitRecommendation";
 
 import {
   Search,
@@ -79,80 +81,6 @@ function WeatherStat({ icon: Icon, label, value, unit, description }) {
     </div>
   );
 }
-
-function ForecastDay({ day }) {
-  const iconUrl = day.icon
-    ? `https://openweathermap.org/img/wn/${day.icon}@2x.png`
-    : null;
-
-  const date = day.date
-    ? new Date(`${String(day.date).slice(0, 10)}T12:00:00`)
-    : null;
-
-  const formattedDate =
-    date && !Number.isNaN(date.getTime())
-      ? new Intl.DateTimeFormat("en", {
-          weekday: "short",
-          day: "numeric",
-          month: "short",
-        }).format(date)
-      : "Date unavailable";
-
-  const hasRainChance = isAvailable(day.rainChance);
-
-  return (
-    <article className="border border-[#E2E8F0] bg-white p-4">
-      <p className="text-xs font-semibold text-[#64748B]">
-        {formattedDate}
-      </p>
-
-      {iconUrl ? (
-        <img
-          src={iconUrl}
-          alt={day.description || "Forecast weather"}
-          className="my-3 h-14 w-14 object-contain"
-          loading="lazy"
-        />
-      ) : (
-        <div className="my-3 flex h-14 w-14 items-center justify-center">
-          <CloudRain
-            size={25}
-            className="text-[#64748B]"
-          />
-        </div>
-      )}
-
-      <p className="min-h-8 text-xs capitalize text-[#64748B]">
-        {day.description || "Conditions unavailable"}
-      </p>
-
-      <div className="mt-4 flex items-center gap-3">
-        <span className="text-xl font-semibold text-[#172033]">
-          {isAvailable(day.maxTemperature)
-            ? `${Math.round(Number(day.maxTemperature))}Â°`
-            : "â€”"}
-        </span>
-
-        <span className="text-sm text-[#64748B]">
-          {isAvailable(day.minTemperature)
-            ? `${Math.round(Number(day.minTemperature))}Â°`
-            : "â€”"}
-        </span>
-      </div>
-
-      <div className="mt-4 border-t border-[#E2E8F0] pt-3">
-        <div className="flex items-center gap-1.5 text-xs text-[#64748B]">
-          <Droplets size={14} className="text-[#2563EB]" />
-
-          {hasRainChance
-            ? `${Math.round(Number(day.rainChance))}% rain`
-            : "Rain data unavailable"}
-        </div>
-      </div>
-    </article>
-  );
-}
-
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -509,47 +437,19 @@ const handleSearch = async (e) => {
                 }
               />
 
-            </div>
-          </section>
-                    {/* Five-Day Forecast */}
-          <section>
-            <div className="mb-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
-                UPCOMING WEATHER
-              </p>
+            
+</div>
+</section>
 
-              <h2 className="mt-1 text-xl font-semibold text-[#172033]">
-                Five-day forecast
-              </h2>
+{/* Personalized Outfit Recommendations */}
+<OutfitRecommendation recommendation={recommendation} />
 
-              <p className="mt-1 text-sm text-[#64748B]">
-                A daily overview of upcoming weather conditions.
-              </p>
-            </div>
+{/* Five-Day Forecast */}
+<ForecastPreview
+  forecast={forecast}
+  forecastError={forecastError}
+/>
 
-            {forecastError ? (
-              <div className="border border-[#E2E8F0] bg-white p-5">
-                <p className="text-sm text-[#64748B]">
-                  {forecastError}
-                </p>
-              </div>
-            ) : forecast.length > 0 ? (
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
-                {forecast.slice(0, 5).map((day, index) => (
-                  <ForecastDay
-                    key={day.date || index}
-                    day={day}
-                  />
-                ))}
-              </div>
-            ) : (
-              <div className="border border-[#E2E8F0] bg-white p-5">
-                <p className="text-sm text-[#64748B]">
-                  No forecast information is currently available.
-                </p>
-              </div>
-            )}
-          </section>
 
 
         </section>

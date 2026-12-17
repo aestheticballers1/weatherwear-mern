@@ -1,14 +1,11 @@
 
 import {
-  createContext,
-  useContext,
   useEffect,
   useState,
 } from "react";
 
 import api from "../services/api";
-
-const AuthContext = createContext(null);
+import AuthContext from "./AuthContextObject";
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(() => {
@@ -50,7 +47,7 @@ export const AuthProvider = ({ children }) => {
             JSON.stringify(response.data.user)
           );
         }
-      } catch (error) {
+      } catch {
         if (isActive) {
           sessionStorage.removeItem("weatherwear_token");
           sessionStorage.removeItem("weatherwear_user");
@@ -127,13 +124,5 @@ export const AuthProvider = ({ children }) => {
     </AuthContext.Provider>
   );
 };
-
-export const useAuth = () => {
-  const context = useContext(AuthContext);
-
-  if (!context) {
-    throw new Error("useAuth must be used inside AuthProvider");
-  }
-
-  return context;
-};
+// eslint-disable-next-line react-refresh/only-export-components
+export { useAuth } from "./useAuth";
