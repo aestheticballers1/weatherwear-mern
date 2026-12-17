@@ -1,10 +1,10 @@
-WeatherWear – Weather-Based Outfit Recommendation Application
+**WeatherWear** – **Weather-Based Outfit Recommendation Application**
 
 WeatherWear is a full-stack MERN application that combines real-time weather information with personalized clothing recommendations. It helps users decide what to wear based on current weather conditions, personal style preferences and planned activities.
 
 Users can register, log in, search for weather information by city, receive outfit recommendations and save their favourite outfits for future reference.
 
-Features
+**Features**
 Weather Information
 Search current weather by city.
 Display temperature, feels-like temperature and temperature range.
@@ -56,7 +56,7 @@ Application Architecture
 
 WeatherWear follows a client-server architecture.
 
-Frontend
+**Frontend**
 
 The React application communicates with the backend through a centralized Axios instance.
 
@@ -68,7 +68,8 @@ Weather search interface.
 Outfit recommendation component.
 Saved outfits page.
 Reusable navigation and layout components.
-Backend
+
+**Backend**
 
 The Express backend separates application responsibilities into routes, controllers, services, middleware and database models.
 
@@ -104,7 +105,7 @@ Activity: supports Office, College, Casual Outing, Exercise and Travel.
 
 The engine combines these results into a structured recommendation containing clothing categories, item descriptions, priorities and reasons.
 
-Project Structure
+**Project Structure**
 text
 WeatherWear/
 │
@@ -138,7 +139,7 @@ WeatherWear/
 ├── .gitignore
 └── README.md
 
-Installation and Setup
+**Installation and Setup**
 Prerequisites
 
 Install the following:
@@ -261,7 +262,7 @@ Variable	Purpose
 VITE_API_URL	Backend API base URL
 
 
-Security and Validation
+**Security and Validation**
 
 The application implements several security measures:
 
@@ -275,7 +276,6 @@ Centralized handling of unauthorized API responses.
 
 The frontend stores the authentication token in session storage.
 
-Screenshots
 
 
 Code0, a VS Code development assistant, was used during selected development activities.
@@ -288,7 +288,7 @@ Working with existing weather and recommendation data structures.
 
 Further details about the development activities, implementation decisions and verification are documented in CODE0_DOCUMENTATION.md.
 
-Testing and Verification
+**Testing and Verification**
 
 The following checks should be performed before release:
 
@@ -320,26 +320,54 @@ npm start
 
 Actual test results should be recorded after executing these checks.
 
-Known Limitations
+**Known Limitations**
 Recommendations are generated using predefined rules and thresholds.
 Weather information depends on the availability of the external weather service.
 Weather searches require a valid API key and internet connectivity.
 Current weather data does not always include precipitation probability.
 Recommendation quality depends on the accuracy and availability of weather data.
-Future Improvements
-Expand the recommendation engine with additional contextual factors.
-Add outfit images and visual outfit previews.
-Improve weather history visualization.
-Introduce additional personalization options.
-Add automated backend and frontend tests.
-Improve deployment and production monitoring.
 
-Developer
+**Future Scope and AI Integration**
 
-Thapan Roy P
+WeatherWear currently uses a rule-based recommendation engine. However, the project has potential to evolve into a more intelligent and data-driven fashion recommendation platform.
 
-GitHub: https://github.com/aestheticballers1
+Planned future enhancements include:
 
-Project Repository: https://github.com/aestheticballers1/weatherwear-mern
+1. AI-Powered Outfit Recommendations
+Explore machine learning models to provide more personalized outfit recommendations.
+Learn from user preferences, saved outfits and voluntary feedback.
+Improve recommendations using historical weather patterns and clothing preferences.
+Explore AI-based outfit suggestions for different occasions and activities.
+2. Data-Driven Fashion Insights
+Collect relevant user preference data with informed consent.
+Analyze aggregated fashion trends and seasonal clothing preferences.
+Explore insights into popular clothing categories, styles and regional preferences.
+Investigate potential applications in fashion market research and demand forecasting.
+3. Intelligent Personalization
+Introduce feedback-based recommendation improvements.
+Explore personalized clothing suggestions based on individual preferences.
+Consider visual outfit recommendations and image-based fashion discovery.
+4. Privacy and Responsible Data Usage
+Obtain appropriate user consent before collecting data for analytics or machine learning.
+Minimize collection of personal information.
+Use aggregated or anonymized datasets for market analysis wherever possible.
+Provide transparency and appropriate controls over user data.
+5. AI Virtual Try-On and Personal Avatar
+Allow users to upload a personal photograph.
+Generate a personalized digital avatar based on the user's image, with appropriate consent.
+Virtually visualize recommended clothing on the user's avatar.
+Preview complete outfits based on current weather conditions.
+Compare different clothing styles, colours and combinations.
+Save and revisit generated outfit previews.
+Explore integration with AI-powered virtual try-on models.
+
+
+**Developer**
+
+**Thapan Roy P**
+
+**GitHub**: https://github.com/aestheticballers1
+
+**Project Repository**: https://github.com/aestheticballers1/weatherwear-mern
 
 Developed as part of the Software Developer Intern technical assessment at Frigga Cloud Labs.
