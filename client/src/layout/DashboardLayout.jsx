@@ -1,10 +1,13 @@
 
-import { useState } from "react";
+import { useState, lazy, Suspense } from "react";
 import { Outlet } from "react-router-dom";
 
 import Sidebar from "./Sidebar";
 import Navbar from "./Navbar";
-import WeatherBackground from "../components/common/WeatherBackground.jsx";
+
+const WeatherBackground = lazy(
+  () => import("../components/common/WeatherBackground.jsx")
+);
 
 export default function DashboardLayout() {
   const [collapsed, setCollapsed] = useState(true);
@@ -16,7 +19,9 @@ export default function DashboardLayout() {
     <div className="relative isolate min-h-screen overflow-hidden bg-[#F8FAFC]">
 
       {/* Three.js Background */}
-      <WeatherBackground />
+      <Suspense fallback={null}>
+        <WeatherBackground />
+      </Suspense>
 
       {/* Sidebar */}
       <Sidebar

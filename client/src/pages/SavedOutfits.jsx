@@ -8,25 +8,35 @@ export default function SavedOutfits() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const fetchOutfits = async () => {
-    setLoading(true);
-    setError("");
-
-    try {
-      const response = await api.get("/outfits");
-      setOutfits(response.data?.data || []);
-    } catch (err) {
-      setError(
-        err.response?.data?.message ||
-        "Unable to retrieve saved outfits."
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    fetchOutfits();
+    let isActive = true;
+
+    const loadOutfits = async () => {
+      try {
+        const response = await api.get("/outfits");
+
+        if (isActive) {
+          setOutfits(response.data?.data || []);
+        }
+      } catch (err) {
+        if (isActive) {
+          setError(
+            err.response?.data?.message ||
+              "Unable to retrieve saved outfits."
+          );
+        }
+      } finally {
+        if (isActive) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadOutfits();
+
+    return () => {
+      isActive = false;
+    };
   }, []);
 
   const handleDelete = async (id) => {
@@ -45,7 +55,7 @@ export default function SavedOutfits() {
     } catch (err) {
       setError(
         err.response?.data?.message ||
-        "Unable to delete outfit."
+          "Unable to delete outfit."
       );
     }
   };
@@ -104,7 +114,8 @@ export default function SavedOutfits() {
       {!loading && outfits.length > 0 && (
         <>
           <p className="mb-5 text-sm text-[#64748B]">
-            {outfits.length} saved {outfits.length === 1 ? "outfit" : "outfits"}
+            {outfits.length} saved{" "}
+            {outfits.length === 1 ? "outfit" : "outfits"}
           </p>
 
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
@@ -124,7 +135,10 @@ export default function SavedOutfits() {
                     </h2>
                   </div>
 
-                  <Bookmark size={19} className="shrink-0 text-[#2563EB]" />
+                  <Bookmark
+                    size={19}
+                    className="shrink-0 text-[#2563EB]"
+                  />
                 </div>
 
                 <div className="space-y-4 p-5">
@@ -139,6 +153,7 @@ export default function SavedOutfits() {
                         {outfit.weatherSnapshot.temperature != null
                           ? `${Math.round(outfit.weatherSnapshot.temperature)}°C`
                           : "Temperature unavailable"}
+
                         {outfit.weatherSnapshot.condition
                           ? ` · ${outfit.weatherSnapshot.condition}`
                           : ""}
@@ -176,7 +191,8 @@ export default function SavedOutfits() {
                     </p>
 
                     <p className="mt-1 text-xs text-[#64748B]">
-                      Saved: {new Date(outfit.createdAt).toLocaleDateString()}
+                      Saved:{" "}
+                      {new Date(outfit.createdAt).toLocaleDateString()}
                     </p>
                   </div>
 

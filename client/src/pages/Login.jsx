@@ -2,8 +2,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
-import { useAuth } from "../context/AuthContext";
-
+import { useAuth } from "../context/useAuth";
 export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
