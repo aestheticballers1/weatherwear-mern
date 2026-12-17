@@ -311,8 +311,8 @@ const handleSearch = async (e) => {
                 <div>
                   <p className="text-5xl font-semibold tracking-tight text-[#172033]">
                     {isAvailable(weather.temperature)
-                      ? `${Math.round(Number(weather.temperature))}Â°`
-                      : "â€”"}
+                      ? `${Math.round(Number(weather.temperature))}°`
+                      : "—"}
 
                     <span className="text-2xl">C</span>
                   </p>
@@ -326,8 +326,8 @@ const handleSearch = async (e) => {
 
                     Feels like{" "}
                     {isAvailable(weather.feelsLike)
-                      ? `${Math.round(Number(weather.feelsLike))}Â°C`
-                      : "â€”"}
+                      ? `${Math.round(Number(weather.feelsLike))}°C`
+                      : "—"}
                   </p>
                 </div>
               </div>
@@ -346,8 +346,8 @@ const handleSearch = async (e) => {
 
                     <p className="mt-1 text-2xl font-semibold text-[#172033]">
                       {isAvailable(weather.minTemperature)
-                        ? `${Math.round(Number(weather.minTemperature))}Â°C`
-                        : "â€”"}
+                        ? `${Math.round(Number(weather.minTemperature))}°C`
+                        : "—"}
                     </p>
                   </div>
 
@@ -358,8 +358,8 @@ const handleSearch = async (e) => {
 
                     <p className="mt-1 text-2xl font-semibold text-[#172033]">
                       {isAvailable(weather.maxTemperature)
-                        ? `${Math.round(Number(weather.maxTemperature))}Â°C`
-                        : "â€”"}
+                        ? `${Math.round(Number(weather.maxTemperature))}°C`
+                        : "—"}
                     </p>
                   </div>
                 </div>
@@ -387,7 +387,7 @@ const handleSearch = async (e) => {
                 value={
                   humidityAvailable
                     ? Math.round(Number(weather.humidity))
-                    : "â€”"
+                    : "—"
                 }
                 unit={humidityAvailable ? "%" : ""}
                 description={getHumidityDescription(weather.humidity)}
@@ -399,7 +399,7 @@ const handleSearch = async (e) => {
                 value={
                   windAvailable
                     ? Number(weather.windSpeed).toFixed(1)
-                    : "â€”"
+                    : "—"
                 }
                 unit={windAvailable ? "m/s" : ""}
                 description={getWindDescription(weather.windSpeed)}
@@ -411,7 +411,7 @@ const handleSearch = async (e) => {
                 value={
                   rainfallAvailable
                     ? Number(weather.rainfall).toFixed(1)
-                    : "â€”"
+                    : "—"
                 }
                 unit={rainfallAvailable ? "mm" : ""}
                 description={
@@ -422,20 +422,20 @@ const handleSearch = async (e) => {
               />
 
               <WeatherStat
-                icon={CloudRain}
-                label="Rain Probability"
-                value={
-                  rainChanceAvailable
-                    ? Math.round(Number(weather.rainChance))
-                    : "â€”"
-                }
-                unit={rainChanceAvailable ? "%" : ""}
-                description={
-                  rainChanceAvailable
-                    ? "Probability of precipitation"
-                    : "Not available in current weather data"
-                }
-              />
+  icon={CloudRain}
+  label="Rain Probability"
+  value={
+    rainChanceAvailable
+      ? Math.round(Number(weather.rainChance))
+      : "N/A"
+  }
+  unit={rainChanceAvailable ? "%" : ""}
+  description={
+    rainChanceAvailable
+      ? "Probability of precipitation"
+      : "Probability data unavailable"
+  }
+/>
 
             
 </div>
